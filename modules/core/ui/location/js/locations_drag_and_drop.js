@@ -10,6 +10,14 @@
   // @TODO drag and drop validate if exist.
   // @TODO validate circular references.
 
+  function isSafeRedirectUrl( url ) {
+    if ( ! url ) { return false; }
+    try {
+      var parsed = new URL( String( url ).replace( /[\t\n\r]/g, '' ), window.location.origin );
+      return parsed.origin === window.location.origin && ( parsed.protocol === 'http:' || parsed.protocol === 'https:' );
+    } catch ( e ) { return false; }
+  }
+
   Drupal.behaviors.locationsDragAndDrop = {
     attach: function (context, settings) {
 
@@ -83,7 +91,7 @@
       // Link to locations when drag and drop is disabled.
       tree.on('node.click', function(event, node) {
         event.preventDefault()
-        if (node.url && !dragAndDropEnabled) {
+        if (node.url && !dragAndDropEnabled && isSafeRedirectUrl(node.url)) {
           window.location.href = node.url
         }
       });
